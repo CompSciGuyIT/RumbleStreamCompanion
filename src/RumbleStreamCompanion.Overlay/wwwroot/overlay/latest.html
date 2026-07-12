@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Latest Events Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            padding: 12px;
+        }
+
+        .latest-panel {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .latest-item {
+            background: rgba(20, 20, 20, 0.85);
+            border-radius: 8px;
+            padding: 10px 16px;
+            min-width: 180px;
+            border-left: 3px solid #01696F;
+        }
+
+        .latest-item.follower  { border-left-color: #01696F; }
+        .latest-item.subscriber { border-left-color: #DA7101; }
+        .latest-item.rant       { border-left-color: #A13544; }
+
+        .latest-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 2px;
+        }
+
+        .latest-value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .latest-sub-value {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .updated {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <div class="latest-panel">
+        <div class="latest-item follower" id="latest-follower">
+            <div class="latest-label">Latest Follower</div>
+            <div class="latest-value" id="follower-name">--</div>
+        </div>
+        <div class="latest-item subscriber" id="latest-subscriber">
+            <div class="latest-label">Latest Subscriber</div>
+            <div class="latest-value" id="subscriber-name">--</div>
+            <div class="latest-sub-value" id="subscriber-amount"></div>
+        </div>
+        <div class="latest-item rant" id="latest-rant">
+            <div class="latest-label">Latest Rant</div>
+            <div class="latest-value" id="rant-name">--</div>
+            <div class="latest-sub-value" id="rant-amount"></div>
+        </div>
+    </div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            function flash(elementId) {
+                const el = document.getElementById(elementId);
+                if (!el) return;
+                el.classList.remove("updated");
+                void el.offsetWidth; /* Force reflow to restart animation */
+                el.classList.add("updated");
+            }
+
+            WsClient.on("FollowerAdded", (payload) => {
+                OverlayBase.setText("follower-name", payload.username || "Someone");
+                flash("latest-follower");
+            });
+
+            WsClient.on("SubscriberAdded", (payload) => {
+                OverlayBase.setText("subscriber-name", payload.username || "Someone");
+                const amount = payload.amountDollars ? "$" + payload.amountDollars : "";
+                OverlayBase.setText("subscriber-amount", amount);
+                flash("latest-subscriber");
+            });
+
+            WsClient.on("RantReceived", (payload) => {
+                OverlayBase.setText("rant-name", payload.username || "Someone");
+                const amount = payload.amountDollars ? "$" + payload.amountDollars : "";
+                OverlayBase.setText("rant-amount", amount);
+                flash("latest-rant");
+            });
+        })();
+    </script>
+</body>
+</html>

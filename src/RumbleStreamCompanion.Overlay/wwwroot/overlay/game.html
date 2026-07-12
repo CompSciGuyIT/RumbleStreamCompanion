@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        :root {
+            --panel: rgba(23, 22, 20, 0.85);
+            --text: #CDCCCA;
+            --teal: #4F98A3;
+            --green: #6DAA45;
+            --gold: #D19900;
+            --purple: #7A39BB;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 10px;
+            color: var(--text);
+        }
+
+        .card {
+            width: 460px;
+            max-width: 90vw;
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+            animation: slideInUp 0.35s ease-out forwards;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .badge.scramble   { background: var(--teal); }
+        .badge.trivia     { background: var(--gold); }
+        .badge.prediction { background: var(--purple); }
+
+        .prompt {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .countdown {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            margin: 8px 0 12px;
+        }
+        .countdown > span {
+            display: block;
+            height: 100%;
+            background: var(--teal);
+            width: 100%;
+        }
+
+        .opt-row {
+            margin: 6px 0;
+        }
+        .opt-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 2px;
+        }
+        .opt-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .opt-bar > span {
+            display: block;
+            height: 100%;
+            background: var(--teal);
+            width: 0;
+            transition: width 0.4s ease;
+        }
+        .opt-row.win .opt-bar > span { background: var(--gold); }
+
+        .winner {
+            margin-top: 8px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--green);
+            animation: slideInUp 0.35s ease-out forwards;
+        }
+
+        .leaderboard {
+            margin-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            padding-top: 8px;
+        }
+        .leaderboard h4 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 4px;
+        }
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            padding: 1px 0;
+        }
+        .lb-row .pts { color: var(--gold); font-weight: 700; }
+
+        #poll-card .prompt { font-size: 1.25rem; }
+
+        #hype-chip {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: var(--panel);
+            border: 1px solid rgba(209, 153, 0, 0.5);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        #hype-chip.pulse { animation: hypePulse 0.4s ease; }
+        @keyframes hypePulse {
+            0%   { transform: scale(1); }
+            50%  { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="hype-chip" class="hidden"></div>
+    <div id="poll-card" class="card hidden"></div>
+    <div id="game-card" class="card hidden"></div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            const gameCard = document.getElementById("game-card");
+            const pollCard = document.getElementById("poll-card");
+            const hypeChip = document.getElementById("hype-chip");
+
+            let gameHideTimer = null;
+            let pollHideTimer = null;
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = String(text == null ? "" : text);
+                return div.innerHTML;
+            }
+
+            /* Enums arrive camelCase from the WS/REST serializer (wordScramble/trivia/
+               prediction, none/idle/running/ended) — compare against those. */
+            function badgeClass(gameType) {
+                switch (gameType) {
+                    case "wordScramble": return "scramble";
+                    case "trivia": return "trivia";
+                    case "prediction": return "prediction";
+                    default: return "scramble";
+                }
+            }
+
+            function leaderboardHtml(entries) {
+                if (!entries || !entries.length) return "";
+                const top = entries.slice(0, 3);
+                let html = '<div class="leaderboard"><h4>Leaderboard</h4>';
+                top.forEach((e) => {
+                    html += '<div class="lb-row"><span>' + escapeHtml(e.username)
+                        + '</span><span class="pts">' + escapeHtml(e.points) + '</span></div>';
+                });
+                return html + '</div>';
+            }
+
+            function tallyRows(options, tallies, winnerIndexes) {
+                const total = (tallies || []).reduce((a, b) => a + b, 0) || 0;
+                let html = "";
+                (options || []).forEach((opt, i) => {
+                    const count = (tallies && tallies[i]) || 0;
+                    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                    const win = winnerIndexes && winnerIndexes.indexOf(i) >= 0 ? " win" : "";
+                    html += '<div class="opt-row' + win + '">'
+                        + '<div class="opt-head"><span>' + (i + 1) + ') ' + escapeHtml(opt)
+                        + '</span><span>' + count + ' (' + pct + '%)</span></div>'
+                        + '<div class="opt-bar"><span style="width:' + pct + '%"></span></div>'
+                        + '</div>';
+                });
+                return html;
+            }
+
+            function renderCountdown(card, startedAt, endsAt) {
+                const bar = card.querySelector(".countdown > span");
+                if (!bar || !endsAt) return;
+                const end = new Date(endsAt).getTime();
+                const start = startedAt ? new Date(startedAt).getTime() : (end - 60000);
+                const now = Date.now();
+                const total = Math.max(1, end - start);
+                const remaining = Math.max(0, end - now);
+                bar.style.transition = "none";
+                bar.style.width = Math.min(100, (remaining / total) * 100) + "%";
+                /* next frame: animate to 0 over the remaining time */
+                requestAnimationFrame(() => {
+                    bar.style.transition = "width " + remaining + "ms linear";
+                    bar.style.width = "0%";
+                });
+            }
+
+            function renderGame(s) {
+                if (!s || s.gameType === "none" || s.phase === "idle") {
+                    OverlayBase.hide(gameCard);
+                    return;
+                }
+
+                const showCountdown = !!s.endsAt && s.phase === "running";
+                const label = { wordScramble: "Word Scramble", trivia: "Trivia", prediction: "Prediction" }[s.gameType] || s.gameType;
+                let html = '<span class="badge ' + badgeClass(s.gameType) + '">'
+                    + escapeHtml(label) + '</span>';
+                html += '<div class="prompt">' + escapeHtml(s.prompt || "") + '</div>';
+                if (showCountdown) html += '<div class="countdown"><span></span></div>';
+                if (s.gameType === "prediction" && s.options && s.options.length) {
+                    html += tallyRows(s.options, s.tallies, null);
+                }
+                if (s.phase === "ended" && s.message) {
+                    html += '<div class="winner">' + escapeHtml(s.message) + '</div>';
+                }
+                html += leaderboardHtml(s.leaderboard);
+
+                gameCard.innerHTML = html;
+                OverlayBase.show(gameCard);
+                if (showCountdown) renderCountdown(gameCard, s.startedAt, s.endsAt);
+
+                clearTimeout(gameHideTimer);
+                if (s.phase === "ended") {
+                    gameHideTimer = setTimeout(() => OverlayBase.hide(gameCard), 8000);
+                }
+            }
+
+            function renderPoll(s) {
+                if (!s) { OverlayBase.hide(pollCard); return; }
+
+                let html = '<span class="badge trivia">Poll</span>';
+                html += '<div class="prompt">' + escapeHtml(s.question) + '</div>';
+                let winnerIdx = null;
+                if (!s.isActive) {
+                    /* Highlight the winning (highest-tally, lowest-index) option. */
+                    let best = -1, bestI = -1;
+                    (s.tallies || []).forEach((t, i) => { if (t > best) { best = t; bestI = i; } });
+                    winnerIdx = bestI >= 0 ? [bestI] : null;
+                }
+                html += tallyRows(s.options, s.tallies, winnerIdx);
+                pollCard.innerHTML = html;
+                OverlayBase.show(pollCard);
+
+                clearTimeout(pollHideTimer);
+                if (!s.isActive) {
+                    pollHideTimer = setTimeout(() => OverlayBase.hide(pollCard), 8000);
+                }
+            }
+
+            function renderHype(count) {
+                if (!count || count <= 0) return;
+                hypeChip.textContent = "🔥 " + count;
+                OverlayBase.show(hypeChip);
+                hypeChip.classList.remove("pulse");
+                void hypeChip.offsetWidth; /* reflow to restart the animation */
+                hypeChip.classList.add("pulse");
+            }
+
+            WsClient.on("GameStateChanged", renderGame);
+            WsClient.on("PollStateChanged", renderPoll);
+            WsClient.on("HypeChanged", (p) => renderHype(p && p.count));
+
+            /* Hydration on load + WS reconnect, so a mid-game browser-source refresh recovers. */
+            function hydrate() {
+                fetch("/api/chat/state")
+                    .then((r) => r.ok ? r.json() : null)
+                    .then((state) => {
+                        if (!state) return;
+                        if (state.game) renderGame(state.game);
+                        if (state.poll) renderPoll(state.poll);
+                        if (state.hype) renderHype(state.hype);
+                    })
+                    .catch(() => { /* ignore — WS will populate */ });
+            }
+
+            WsClient.on("_connected", hydrate);
+            hydrate();
+        })();
+    </script>
+</body>
+</html>

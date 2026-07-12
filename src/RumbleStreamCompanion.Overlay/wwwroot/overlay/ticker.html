@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Event Ticker Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .ticker-track {
+            width: 100%;
+            overflow: hidden;
+            background: rgba(20, 20, 20, 0.8);
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .ticker-content {
+            display: flex;
+            gap: 40px;
+            animation: tickerScroll linear infinite;
+            white-space: nowrap;
+            padding-left: 100%;
+        }
+
+        @keyframes tickerScroll {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-100%); }
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .ticker-icon {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
+        .ticker-icon.follower  { background: #01696F; }
+        .ticker-icon.subscriber { background: #DA7101; }
+        .ticker-icon.gifted    { background: #7A39BB; }
+        .ticker-icon.rant      { background: #A13544; }
+        .ticker-icon.milestone { background: #D19900; }
+        .ticker-icon.hype      { background: #D19900; }
+
+        .ticker-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .ticker-separator {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="ticker-track">
+        <div class="ticker-content" id="ticker-content">
+            <span class="ticker-item">
+                <span class="ticker-text" style="color: rgba(255,255,255,0.4);">Waiting for events...</span>
+            </span>
+        </div>
+    </div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            const content = document.getElementById("ticker-content");
+            const items = [];
+            const MAX_ITEMS = 30;
+            const SCROLL_SPEED_PX_PER_SEC = 60;
+            let initialized = false;
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function addItem(iconClass, label, text) {
+                items.push({ iconClass, label, text });
+                if (items.length > MAX_ITEMS) items.shift();
+                renderTicker();
+            }
+
+            function renderTicker() {
+                if (!initialized) {
+                    content.innerHTML = "";
+                    initialized = true;
+                }
+
+                let html = "";
+                items.forEach((item, i) => {
+                    if (i > 0) html += '<span class="ticker-separator">&bull;</span>';
+                    html += '<span class="ticker-item">';
+                    html += '<span class="ticker-icon ' + item.iconClass + '">' + escapeHtml(item.label) + '</span>';
+                    html += '<span class="ticker-text">' + escapeHtml(item.text) + '</span>';
+                    html += '</span>';
+                });
+
+                /* Duplicate for seamless loop */
+                const fullHtml = html + '<span class="ticker-separator" style="margin: 0 40px;">&bull;</span>' + html;
+                content.innerHTML = fullHtml;
+
+                /* Adjust animation duration based on content width */
+                const totalWidth = content.scrollWidth / 2;
+                const duration = totalWidth / SCROLL_SPEED_PX_PER_SEC;
+                content.style.animationDuration = duration + "s";
+            }
+
+            WsClient.on("FollowerAdded", (p) => {
+                addItem("follower", "Follow", p.username || "Someone");
+            });
+
+            WsClient.on("SubscriberAdded", (p) => {
+                const text = (p.username || "Someone") + (p.amountDollars ? " ($" + p.amountDollars + ")" : "");
+                addItem("subscriber", "Sub", text);
+            });
+
+            WsClient.on("GiftedSubReceived", (p) => {
+                addItem("gifted", "Gift", (p.purchasedBy || "Anonymous") + " x" + (p.totalGifts || 1));
+            });
+
+            WsClient.on("RantReceived", (p) => {
+                const text = (p.username || "Someone") + " $" + (p.amountDollars || 0);
+                addItem("rant", "Rant", text);
+            });
+
+            WsClient.on("MilestoneReached", (p) => {
+                addItem("milestone", "Goal", (p.threshold || 0) + " " + (p.milestoneType || ""));
+            });
+
+            /* B.8.3: show hype milestones (every multiple of 10). CommandResponse is
+               intentionally NOT shown on the ticker — it belongs on the chat overlay. */
+            WsClient.on("HypeChanged", (p) => {
+                const count = p && p.count;
+                if (count && count % 10 === 0) {
+                    addItem("hype", "Hype", "🔥 Hype x" + count);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

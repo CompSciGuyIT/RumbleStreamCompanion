@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alert Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        #alert-container {
+            width: 400px;
+        }
+
+        .alert-card {
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 10px;
+            padding: 20px 24px;
+            border-left: 5px solid #01696F;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .alert-card.slide-in  { animation: slideInRight 0.5s ease-out forwards; }
+        .alert-card.slide-out { animation: slideOutRight 0.4s ease-in forwards; }
+
+        .alert-type {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .alert-username {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .alert-detail {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .alert-amount {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        /* Event-type colours */
+        .alert-card[data-type="FollowerAdded"]     { border-left-color: #01696F; }
+        .alert-card[data-type="SubscriberAdded"]   { border-left-color: #DA7101; }
+        .alert-card[data-type="GiftedSubReceived"] { border-left-color: #7A39BB; }
+        .alert-card[data-type="RantReceived"]      { border-left-color: #A13544; }
+        .alert-card[data-type="MilestoneReached"]  { border-left-color: #D19900; }
+        .alert-card[data-type="StreamStarted"]     { border-left-color: #6DAA45; }
+
+        .alert-card[data-type="FollowerAdded"]     .alert-type { color: #4F98A3; }
+        .alert-card[data-type="SubscriberAdded"]   .alert-type { color: #DA7101; }
+        .alert-card[data-type="GiftedSubReceived"] .alert-type { color: #7A39BB; }
+        .alert-card[data-type="RantReceived"]      .alert-type { color: #DD6974; }
+        .alert-card[data-type="MilestoneReached"]  .alert-type { color: #D19900; }
+        .alert-card[data-type="StreamStarted"]     .alert-type { color: #6DAA45; }
+    </style>
+</head>
+<body>
+    <div id="alert-container" class="hidden"></div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            const container = document.getElementById("alert-container");
+            const queue = [];
+            let showing = false;
+
+            /*
+             * Alerts arrive as a single "AlertTriggered" message whose payload carries the
+             * rule-configured priority and overlayDurationMs — the AlertRules config is now
+             * the single source of truth (the old client-side DURATIONS/PRIORITY maps were
+             * dead config that duplicated, and could disagree with, the server rules).
+             */
+
+            function buildCard(type, payload) {
+                const card = document.createElement("div");
+                card.className = "alert-card slide-in";
+                card.dataset.type = type;
+
+                let typeLabel = "";
+                let username = "";
+                let detail = "";
+                let amount = "";
+
+                switch (type) {
+                    case "FollowerAdded":
+                        typeLabel = "New Follower";
+                        username = payload.username || "Someone";
+                        detail = "just followed!";
+                        break;
+                    case "SubscriberAdded":
+                        typeLabel = "New Subscriber";
+                        username = payload.username || "Someone";
+                        detail = "just subscribed!";
+                        if (payload.amountDollars) amount = "$" + payload.amountDollars;
+                        break;
+                    case "GiftedSubReceived":
+                        typeLabel = "Gifted Sub";
+                        username = payload.purchasedBy || "Anonymous";
+                        detail = "gifted " + (payload.totalGifts || 1) + " sub(s)!";
+                        break;
+                    case "RantReceived":
+                        typeLabel = "Rant";
+                        username = payload.username || "Someone";
+                        detail = payload.message || "";
+                        if (payload.amountDollars) amount = "$" + payload.amountDollars;
+                        break;
+                    case "MilestoneReached":
+                        typeLabel = "Milestone";
+                        username = (payload.threshold || 0) + " " + (payload.milestoneType || "");
+                        detail = "milestone reached!";
+                        break;
+                    case "StreamStarted":
+                        typeLabel = "Stream Live";
+                        username = payload.title || "Stream Started";
+                        detail = payload.category || "";
+                        break;
+                }
+
+                let html = '<div class="alert-type">' + escapeHtml(typeLabel) + '</div>';
+                html += '<div class="alert-username">' + escapeHtml(username) + '</div>';
+                if (detail) html += '<div class="alert-detail">' + escapeHtml(detail) + '</div>';
+                if (amount) html += '<div class="alert-amount">' + escapeHtml(amount) + '</div>';
+
+                card.innerHTML = html;
+                return card;
+            }
+
+            function showNext() {
+                if (queue.length === 0) {
+                    showing = false;
+                    return;
+                }
+
+                showing = true;
+                /* Sort by server-configured priority descending */
+                queue.sort((a, b) => (b.priority || 0) - (a.priority || 0));
+                const item = queue.shift();
+
+                const card = buildCard(item.type, item.payload);
+                container.innerHTML = "";
+                container.appendChild(card);
+                OverlayBase.show(container);
+
+                const duration = item.duration > 0 ? item.duration : 6000;
+
+                setTimeout(() => {
+                    card.classList.remove("slide-in");
+                    card.classList.add("slide-out");
+                    setTimeout(() => {
+                        OverlayBase.hide(container);
+                        showNext();
+                    }, 500);
+                }, duration);
+            }
+
+            function enqueue(type, payload, priority, duration) {
+                queue.push({ type, payload, priority, duration });
+                if (!showing) showNext();
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            /*
+             * Single source of alerts: the server fires "AlertTriggered" only for events
+             * that matched an enabled AlertRule (after cooldown + MinAmountCents filters),
+             * carrying the rule's eventType, priority, overlayDurationMs, and the original
+             * event object. Listening only to this (not raw event types) avoids double-fires.
+             */
+            WsClient.on("AlertTriggered", (payload) => {
+                if (!payload || !payload.eventType) return;
+                enqueue(payload.eventType, payload.event || {}, payload.priority, payload.overlayDurationMs);
+            });
+        })();
+    </script>
+</body>
+</html>

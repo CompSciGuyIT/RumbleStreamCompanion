@@ -1,0 +1,26 @@
+{
+  "questions": [
+    { "question": "What year was Rumble founded?", "answer": "2013", "acceptableAnswers": [], "category": "Rumble", "difficulty": "medium" },
+    { "question": "How many sides does a hexagon have?", "answer": "6", "acceptableAnswers": ["six"], "category": "Math", "difficulty": "easy" },
+    { "question": "What planet is known as the Red Planet?", "answer": "Mars", "acceptableAnswers": [], "category": "Science", "difficulty": "easy" },
+    { "question": "What is the largest ocean on Earth?", "answer": "Pacific", "acceptableAnswers": ["pacific ocean"], "category": "Geography", "difficulty": "easy" },
+    { "question": "In chess, which piece can only move diagonally?", "answer": "Bishop", "acceptableAnswers": [], "category": "Games", "difficulty": "medium" },
+    { "question": "What does 'GG' stand for in gaming?", "answer": "Good Game", "acceptableAnswers": ["gg", "goodgame"], "category": "Gaming", "difficulty": "easy" },
+    { "question": "How many players are on a standard soccer team on the field?", "answer": "11", "acceptableAnswers": ["eleven"], "category": "Sports", "difficulty": "medium" },
+    { "question": "What is the chemical symbol for gold?", "answer": "Au", "acceptableAnswers": [], "category": "Science", "difficulty": "medium" },
+    { "question": "Which company created Mario?", "answer": "Nintendo", "acceptableAnswers": [], "category": "Gaming", "difficulty": "easy" },
+    { "question": "What is the tallest mountain in the world?", "answer": "Everest", "acceptableAnswers": ["mount everest"], "category": "Geography", "difficulty": "easy" },
+    { "question": "How many bits are in a byte?", "answer": "8", "acceptableAnswers": ["eight"], "category": "Tech", "difficulty": "medium" },
+    { "question": "What language has the most native speakers?", "answer": "Mandarin", "acceptableAnswers": ["chinese", "mandarin chinese"], "category": "Language", "difficulty": "hard" },
+    { "question": "In what year did the first iPhone release?", "answer": "2007", "acceptableAnswers": [], "category": "Tech", "difficulty": "hard" },
+    { "question": "What is the fastest land animal?", "answer": "Cheetah", "acceptableAnswers": [], "category": "Nature", "difficulty": "easy" },
+    { "question": "Which planet is closest to the Sun?", "answer": "Mercury", "acceptableAnswers": [], "category": "Science", "difficulty": "easy" },
+    { "question": "What does 'AFK' mean?", "answer": "Away From Keyboard", "acceptableAnswers": ["afk"], "category": "Gaming", "difficulty": "easy" },
+    { "question": "How many colors are in a rainbow?", "answer": "7", "acceptableAnswers": ["seven"], "category": "Science", "difficulty": "easy" },
+    { "question": "What is the currency of Japan?", "answer": "Yen", "acceptableAnswers": [], "category": "Geography", "difficulty": "medium" },
+    { "question": "Which video game features a character named Master Chief?", "answer": "Halo", "acceptableAnswers": [], "category": "Gaming", "difficulty": "medium" },
+    { "question": "What is the smallest prime number?", "answer": "2", "acceptableAnswers": ["two"], "category": "Math", "difficulty": "medium" },
+    { "question": "What gas do plants primarily absorb from the atmosphere?", "answer": "Carbon Dioxide", "acceptableAnswers": ["co2", "carbon dioxide"], "category": "Science", "difficulty": "medium" },
+    { "question": "In the game of poker, what is the highest possible hand?", "answer": "Royal Flush", "acceptableAnswers": ["royalflush"], "category": "Games", "difficulty": "hard" }
+  ]
+}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!--
+    Package.wxs — Main installer definition for Rumble Stream Companion.
+
+    UpgradeCode must remain the same across all versions to enable
+    in-place upgrades. Do NOT change this GUID.
+  -->
+  <Package
+    Name="Rumble Stream Companion"
+    Manufacturer="TastySnak"
+    Version="0.4.0.0"
+    UpgradeCode="A1C3E5F7-2B4D-6A8C-9E0F-1B3D5F7A9C2E">
+
+    <!-- Allow upgrades, block downgrades -->
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <!-- Embed the cabinet (all files) inside the MSI -->
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Features: what gets installed -->
+    <Feature Id="MainApplication" Title="Rumble Stream Companion" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <!-- Use the InstallDir UI template — lets user pick install folder -->
+    <ui:WixUI Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+
+    <!-- Application icon shown in Add/Remove Programs -->
+    <Icon Id="AppIcon" SourceFile="app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- Add/Remove Programs metadata -->
+    <Property Id="ARPURLINFOABOUT" Value="https://gitlab.com/TastySnak/RumbleStreamCompanion" />
+    <Property Id="ARPNOREPAIR" Value="yes" Secure="yes" />
+
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.AppPublishDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>

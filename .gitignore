@@ -1,0 +1,34 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.suo
+*.user
+.vs/
+
+# Build output
+bin/
+obj/
+out/
+dist/
+build/
+
+# Logs
+*.log
+logs/
+
+# Secrets — never commit these!
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Production.json
+TestResults/
+
+# Runtime artifacts — API drift snapshots + generated reports (not source, 2026-07-12)
+src/RumbleStreamCompanion/api-snapshots/
+src/RumbleStreamCompanion/reports/

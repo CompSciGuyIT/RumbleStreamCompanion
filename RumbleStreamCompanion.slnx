@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RumbleStreamCompanion.Core/RumbleStreamCompanion.Core.csproj" />
+    <Project Path="src/RumbleStreamCompanion.Obs/RumbleStreamCompanion.Obs.csproj" />
+    <Project Path="src/RumbleStreamCompanion.Overlay/RumbleStreamCompanion.Overlay.csproj" />
+    <Project Path="src/RumbleStreamCompanion.Services/RumbleStreamCompanion.Services.csproj" />
+    <Project Path="src/RumbleStreamCompanion/RumbleStreamCompanion.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RumbleStreamCompanion.Core.Tests/RumbleStreamCompanion.Core.Tests.csproj" />
+    <Project Path="tests/RumbleStreamCompanion.Integration.Tests/RumbleStreamCompanion.Integration.Tests.csproj" />
+    <Project Path="tests/RumbleStreamCompanion.Obs.Tests/RumbleStreamCompanion.Obs.Tests.csproj" />
+    <Project Path="tests/RumbleStreamCompanion.Overlay.Tests/RumbleStreamCompanion.Overlay.Tests.csproj" />
+    <Project Path="tests/RumbleStreamCompanion.Services.Tests/RumbleStreamCompanion.Services.Tests.csproj" />
+    <Project Path="tests/RumbleStreamCompanion.Watchdog.Tests/RumbleStreamCompanion.Watchdog.Tests.csproj" />
+  </Folder>
+</Solution>

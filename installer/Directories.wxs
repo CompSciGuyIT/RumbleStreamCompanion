@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!--
+    Directories.wxs — Defines the install folder structure.
+
+    INSTALLFOLDER is created under Program Files (64-bit).
+    Start Menu and Desktop directories are referenced for shortcuts.
+  -->
+
+  <Fragment>
+
+    <!-- Program Files\Rumble Stream Companion -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Rumble Stream Companion" />
+    </StandardDirectory>
+
+    <!-- Start Menu\Programs\Rumble Stream Companion -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuProgramsFolder" Name="Rumble Stream Companion" />
+    </StandardDirectory>
+
+  </Fragment>
+
+</Wix>

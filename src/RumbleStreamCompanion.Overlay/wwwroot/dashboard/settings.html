@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Rumble Stream Companion</title>
+  <link rel="stylesheet" href="/dashboard/dashboard.css" />
+  <link rel="stylesheet" href="/dashboard/settings.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a href="/dashboard/index.html" class="app-header__brand">
+        <span class="app-header__logo" aria-hidden="true"></span>
+        <span class="app-header__title">Rumble Stream Companion</span>
+      </a>
+      <nav class="app-header__nav" aria-label="Primary">
+        <a href="/dashboard/index.html">Dashboard</a>
+        <a href="/dashboard/settings.html" aria-current="page">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="settings-main">
+    <div class="settings-toolbar">
+      <h1 class="settings-toolbar__title">Settings</h1>
+      <span class="settings-toolbar__last-saved">
+        Last saved: <span id="last-saved-time">—</span>
+      </span>
+      <div class="settings-toolbar__actions">
+        <button
+          type="button"
+          id="btn-export"
+          class="btn btn--ghost">
+          Export
+        </button>
+        <button
+          type="button"
+          id="btn-import"
+          class="btn btn--ghost">
+          Import
+        </button>
+        <button
+          type="button"
+          id="btn-reset"
+          class="btn btn--ghost">
+          Reset to defaults
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-shell">
+      <!-- Left sidebar nav -->
+      <nav class="settings-sidebar" aria-label="Settings sections">
+        <ul class="settings-tabs" role="list">
+          <li>
+            <button
+              type="button"
+              class="settings-tab is-active"
+              data-tab="rumbleApi"
+              aria-controls="panel-rumbleApi">
+              <span class="status-dot status-dot--neutral" data-status-tab="rumbleApi" aria-hidden="true"></span>
+              <span class="settings-tab__label">Rumble API</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="polling"
+              aria-controls="panel-polling">
+              <span class="status-dot status-dot--neutral" data-status-tab="polling" aria-hidden="true"></span>
+              <span class="settings-tab__label">Polling</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="obs"
+              aria-controls="panel-obs">
+              <span class="status-dot status-dot--neutral" data-status-tab="obs" aria-hidden="true"></span>
+              <span class="settings-tab__label">OBS</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="watchdog"
+              aria-controls="panel-watchdog">
+              <span class="status-dot status-dot--neutral" data-status-tab="watchdog" aria-hidden="true"></span>
+              <span class="settings-tab__label">Watchdog</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="alerts"
+              aria-controls="panel-alerts">
+              <span class="status-dot status-dot--neutral" data-status-tab="alerts" aria-hidden="true"></span>
+              <span class="settings-tab__label">Alerts</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="session"
+              aria-controls="panel-session">
+              <span class="status-dot status-dot--neutral" data-status-tab="session" aria-hidden="true"></span>
+              <span class="settings-tab__label">Session</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="overlay"
+              aria-controls="panel-overlay">
+              <span class="status-dot status-dot--neutral" data-status-tab="overlay" aria-hidden="true"></span>
+              <span class="settings-tab__label">Overlay</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="schemaMonitor"
+              aria-controls="panel-schemaMonitor">
+              <span class="status-dot status-dot--neutral" data-status-tab="schemaMonitor" aria-hidden="true"></span>
+              <span class="settings-tab__label">Schema Monitor</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="report"
+              aria-controls="panel-report">
+              <span class="status-dot status-dot--neutral" data-status-tab="report" aria-hidden="true"></span>
+              <span class="settings-tab__label">Report</span>
+            </button>
+          </li>
+          <li role="listitem">
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="chatCommands"
+              aria-controls="panel-chatCommands">
+              <span class="status-dot status-dot--neutral" data-status-tab="chatCommands" aria-hidden="true"></span>
+              <span class="settings-tab__label">Chat Commands</span>
+            </button>
+          </li>
+          <li role="listitem">
+            <button
+              type="button"
+              class="settings-tab"
+              data-tab="chatGames"
+              aria-controls="panel-chatGames">
+              <span class="status-dot status-dot--neutral" data-status-tab="chatGames" aria-hidden="true"></span>
+              <span class="settings-tab__label">Chat Games</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Right main panels -->
+      <div class="settings-panels">
+
+        <!-- ── Rumble API ─────────────────────────────────────────── -->
+        <section
+          id="panel-rumbleApi"
+          class="settings-panel is-active"
+          data-panel="rumbleApi"
+          aria-labelledby="panel-rumbleApi-heading">
+          <div class="panel-header">
+            <h2 id="panel-rumbleApi-heading">Rumble API</h2>
+            <p class="panel-header__desc">
+              Paste your Rumble Livestream API URL or key. You can find this in your
+              Rumble creator dashboard under Stream &rarr; Livestream API.
+              Changes are saved to
+              <code>%APPDATA%\RumbleStreamCompanion\user-settings.json</code>.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row form-row--secret">
+              <label for="rumbleApi-ApiKey">API key / URL</label>
+              <input
+                type="password"
+                id="rumbleApi-ApiKey"
+                name="RumbleApi.ApiKey"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://rumble.com/-livestream-api/get-data?key=..." />
+              <button
+                type="button"
+                class="field-toggle"
+                id="toggle-rumbleApi-ApiKey"
+                aria-label="Show API key">
+                Show
+              </button>
+              <p class="field-help">
+                Paste the full URL from Rumble. It will be stored locally and
+                masked in the UI after saving.
+              </p>
+            </div>
+
+            <div class="form-row">
+              <label for="rumbleApi-BaseUrl">Base URL</label>
+              <input
+                type="text"
+                id="rumbleApi-BaseUrl"
+                name="RumbleApi.BaseUrl"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://rumble.com" />
+              <p class="field-help">Base URL for the Rumble API. Default: https://rumble.com</p>
+            </div>
+
+            <div class="form-row">
+              <label for="rumbleApi-TimeoutSeconds">Request timeout (seconds)</label>
+              <input
+                type="number"
+                id="rumbleApi-TimeoutSeconds"
+                name="RumbleApi.TimeoutSeconds"
+                min="1"
+                max="120"
+                step="1" />
+              <p class="field-help">HTTP timeout for Rumble API requests. Default: 10.</p>
+            </div>
+
+            <!-- Developer subgroup — demo/sample-data mode (backend already honors these). -->
+            <div class="form-row">
+              <h3 class="form-subgroup__title">Developer</h3>
+              <p class="field-help">
+                Demo mode drives every overlay, alert, and game with synthetic data instead of
+                polling Rumble — useful for offline testing. No Rumble key is required while enabled.
+              </p>
+            </div>
+            <div class="form-row checkbox-row">
+              <input
+                type="checkbox"
+                id="rumbleApi-UseSampleData"
+                name="RumbleApi.UseSampleData" />
+              <label for="rumbleApi-UseSampleData">Use sample data (demo mode)</label>
+            </div>
+            <div class="form-row">
+              <label for="rumbleApi-SampleDataPath">Sample data path</label>
+              <input
+                type="text"
+                id="rumbleApi-SampleDataPath"
+                name="RumbleApi.SampleDataPath"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="./samples/api-response-live.json" />
+              <p class="field-help">
+                Path to the sample response used by demo mode (resolved against the app folder).
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <button
+              type="button"
+              class="btn btn--secondary"
+              id="btn-validate-rumble">
+              Test connection
+            </button>
+            <span class="panel-result-chip" id="chip-rumbleApi" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="rumbleApi">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="rumbleApi">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Polling ────────────────────────────────────────────── -->
+        <section
+          id="panel-polling"
+          class="settings-panel"
+          data-panel="polling"
+          aria-labelledby="panel-polling-heading">
+          <div class="panel-header">
+            <h2 id="panel-polling-heading">Polling</h2>
+            <p class="panel-header__desc">
+              Controls how often the app polls the Rumble API for new events.
+              Lower intervals mean faster alerts but more API calls.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row">
+              <label for="polling-LiveIntervalSeconds">Live poll interval (seconds)</label>
+              <input
+                type="number"
+                id="polling-LiveIntervalSeconds"
+                name="Polling.LiveIntervalSeconds"
+                min="1"
+                max="300"
+                step="1" />
+              <p class="field-help">How often to poll while the stream is live. Default: 4.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="polling-OfflineIntervalSeconds">Offline poll interval (seconds)</label>
+              <input
+                type="number"
+                id="polling-OfflineIntervalSeconds"
+                name="Polling.OfflineIntervalSeconds"
+                min="5"
+                max="600"
+                step="1" />
+              <p class="field-help">How often to poll while the stream is offline. Default: 15.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="polling-ViewerSampleEveryNthPoll">Viewer sample every Nth poll</label>
+              <input
+                type="number"
+                id="polling-ViewerSampleEveryNthPoll"
+                name="Polling.ViewerSampleEveryNthPoll"
+                min="1"
+                max="100"
+                step="1" />
+              <p class="field-help">
+                Record a viewer count sample once every N polls.
+                With a 4 s live interval and N=8, samples are taken every 32 s. Default: 8.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-polling" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="polling">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="polling">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── OBS ───────────────────────────────────────────────── -->
+        <section
+          id="panel-obs"
+          class="settings-panel"
+          data-panel="obs"
+          aria-labelledby="panel-obs-heading">
+          <div class="panel-header">
+            <h2 id="panel-obs-heading">OBS</h2>
+            <p class="panel-header__desc">
+              Connect to OBS Studio's WebSocket server (obs-websocket 5.x).
+              Enable this to trigger scene changes and source actions on alerts.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row checkbox-row">
+              <input
+                type="checkbox"
+                id="obs-Enabled"
+                name="Obs.Enabled" />
+              <label for="obs-Enabled">Enable OBS integration</label>
+            </div>
+
+            <div class="form-row">
+              <label for="obs-Host">Host</label>
+              <input
+                type="text"
+                id="obs-Host"
+                name="Obs.Host"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="localhost" />
+              <p class="field-help">Hostname or IP of the OBS WebSocket server. Default: localhost.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="obs-Port">Port</label>
+              <input
+                type="number"
+                id="obs-Port"
+                name="Obs.Port"
+                min="1"
+                max="65535"
+                step="1" />
+              <p class="field-help">OBS WebSocket port. Default: 4455.</p>
+            </div>
+
+            <div class="form-row form-row--secret">
+              <label for="obs-Password">Password</label>
+              <input
+                type="password"
+                id="obs-Password"
+                name="Obs.Password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Leave empty if auth is disabled" />
+              <button
+                type="button"
+                class="field-toggle"
+                id="toggle-obs-Password"
+                aria-label="Show OBS password">
+                Show
+              </button>
+              <p class="field-help">
+                OBS WebSocket server password. Leave empty if authentication is disabled.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <button
+              type="button"
+              class="btn btn--secondary"
+              id="btn-validate-obs">
+              Test connection
+            </button>
+            <span class="panel-result-chip" id="chip-obs" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="obs">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="obs">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Watchdog ──────────────────────────────────────────── -->
+        <section
+          id="panel-watchdog"
+          class="settings-panel"
+          data-panel="watchdog"
+          aria-labelledby="panel-watchdog-heading">
+          <div class="panel-header">
+            <h2 id="panel-watchdog-heading">Watchdog</h2>
+            <p class="panel-header__desc">
+              The stream health watchdog monitors polling continuity and raises
+              warnings when polls stall or fail repeatedly during a live session.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row">
+              <label for="watchdog-IntervalSeconds">Check interval (seconds)</label>
+              <input
+                type="number"
+                id="watchdog-IntervalSeconds"
+                name="Watchdog.IntervalSeconds"
+                min="1"
+                max="300"
+                step="1" />
+              <p class="field-help">How often the watchdog runs its check cycle. Default: 10.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="watchdog-StalePollThresholdSeconds">Stale poll threshold (seconds)</label>
+              <input
+                type="number"
+                id="watchdog-StalePollThresholdSeconds"
+                name="Watchdog.StalePollThresholdSeconds"
+                min="1"
+                max="600"
+                step="1" />
+              <p class="field-help">
+                Seconds since the last successful poll before a staleness warning fires
+                (live sessions only). Default: 15.
+              </p>
+            </div>
+
+            <div class="form-row">
+              <label for="watchdog-ConsecutiveFailureThreshold">Consecutive failure threshold</label>
+              <input
+                type="number"
+                id="watchdog-ConsecutiveFailureThreshold"
+                name="Watchdog.ConsecutiveFailureThreshold"
+                min="1"
+                max="50"
+                step="1" />
+              <p class="field-help">
+                Number of consecutive poll failures before an escalated warning is emitted.
+                Default: 3.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-watchdog" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="watchdog">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="watchdog">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Alerts ────────────────────────────────────────────── -->
+        <section
+          id="panel-alerts"
+          class="settings-panel"
+          data-panel="alerts"
+          aria-labelledby="panel-alerts-heading">
+          <div class="panel-header">
+            <h2 id="panel-alerts-heading">Alerts</h2>
+            <p class="panel-header__desc">
+              Define rules that map stream events to overlay alerts and OBS actions.
+              Each rule fires when the matching event type is detected.
+            </p>
+          </div>
+
+          <div class="alerts-master-detail">
+            <!-- Left: rule list -->
+            <div class="alerts-list-col">
+              <div class="alerts-list__add-row">
+                <button
+                  type="button"
+                  class="btn btn--secondary btn--sm"
+                  id="btn-alerts-add">
+                  + Add rule
+                </button>
+              </div>
+              <ul class="alerts-list" id="alerts-list" role="list" aria-label="Alert rules">
+                <!-- populated by JS -->
+              </ul>
+            </div>
+
+            <!-- Right: rule editor -->
+            <div class="alerts-editor-col">
+              <div id="alerts-empty-state" class="alerts-empty-state">
+                Select a rule or add a new one.
+              </div>
+
+              <div id="alerts-editor" class="alerts-editor" hidden>
+                <div class="panel-form">
+                  <div class="form-row">
+                    <label for="alert-EventType">Event type</label>
+                    <select id="alert-EventType" name="alert.EventType">
+                      <option value="FollowerAdded">FollowerAdded</option>
+                      <option value="SubscriberAdded">SubscriberAdded</option>
+                      <option value="GiftedSubReceived">GiftedSubReceived</option>
+                      <option value="RantReceived">RantReceived</option>
+                      <option value="ChatMessageReceived">ChatMessageReceived</option>
+                      <option value="ViewerCountChanged">ViewerCountChanged</option>
+                      <option value="MilestoneReached">MilestoneReached</option>
+                      <option value="StreamStarted">StreamStarted</option>
+                      <option value="StreamEnded">StreamEnded</option>
+                      <option value="ApiHealthChanged">ApiHealthChanged</option>
+                      <option value="ApiSchemaDriftDetected">ApiSchemaDriftDetected</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row checkbox-row">
+                    <input
+                      type="checkbox"
+                      id="alert-Enabled"
+                      name="alert.Enabled" />
+                    <label for="alert-Enabled">Enabled</label>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="alert-OverlayDurationMs">Overlay duration (ms)</label>
+                    <input
+                      type="number"
+                      id="alert-OverlayDurationMs"
+                      name="alert.OverlayDurationMs"
+                      min="0"
+                      step="100" />
+                    <p class="field-help">How long the overlay alert is displayed. Default: 5000.</p>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="alert-CooldownMs">Cooldown (ms)</label>
+                    <input
+                      type="number"
+                      id="alert-CooldownMs"
+                      name="alert.CooldownMs"
+                      min="0"
+                      step="100" />
+                    <p class="field-help">Minimum time between consecutive firings. 0 = no cooldown.</p>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="alert-Priority">Priority</label>
+                    <input
+                      type="number"
+                      id="alert-Priority"
+                      name="alert.Priority"
+                      min="0"
+                      max="1000"
+                      step="1" />
+                    <p class="field-help">Higher value = higher queue priority. Default: 50.</p>
+                  </div>
+
+                  <div class="form-row" id="alert-row-MinAmountCents" hidden>
+                    <label for="alert-MinAmountCents">Min rant amount (cents)</label>
+                    <input
+                      type="number"
+                      id="alert-MinAmountCents"
+                      name="alert.MinAmountCents"
+                      min="0"
+                      step="1" />
+                    <p class="field-help">Minimum rant amount in cents to trigger this rule.</p>
+                  </div>
+
+                  <div class="form-row">
+                    <label>OBS actions</label>
+                    <p class="field-help">Format: ActionName:TargetName (e.g. SwitchScene:BRB)</p>
+                    <ul class="obs-actions-list" id="obs-actions-list" role="list" aria-label="OBS actions">
+                      <!-- populated by JS -->
+                    </ul>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      id="btn-obs-action-add"
+                      style="margin-top: 0.5rem;">
+                      + Add action
+                    </button>
+                  </div>
+                </div>
+
+                <div class="panel-actions alerts-editor-actions">
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--danger"
+                    id="btn-alerts-delete">
+                    Delete rule
+                  </button>
+                  <span class="panel-actions__spacer"></span>
+                  <span class="panel-result-chip" id="chip-alerts" hidden></span>
+                  <button
+                    type="button"
+                    class="btn btn--ghost"
+                    data-cancel="alerts">
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--primary"
+                    data-save="alerts">
+                    Save
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Session ───────────────────────────────────────────── -->
+        <section
+          id="panel-session"
+          class="settings-panel"
+          data-panel="session"
+          aria-labelledby="panel-session-heading">
+          <div class="panel-header">
+            <h2 id="panel-session-heading">Session</h2>
+            <p class="panel-header__desc">
+              Controls session tracking, in-memory limits, and milestone thresholds.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row">
+              <label for="session-GapTimeoutMinutes">Gap timeout (minutes)</label>
+              <input
+                type="number"
+                id="session-GapTimeoutMinutes"
+                name="Session.GapTimeoutMinutes"
+                min="1"
+                max="480"
+                step="1" />
+              <p class="field-help">
+                Minutes of inactivity before the next StreamStarted begins a new session.
+                Default: 60.
+              </p>
+            </div>
+
+            <div class="form-row">
+              <label for="session-MaxChatRetained">Max chat messages retained</label>
+              <input
+                type="number"
+                id="session-MaxChatRetained"
+                name="Session.MaxChatRetained"
+                min="100"
+                max="20000"
+                step="100" />
+              <p class="field-help">Maximum chat messages kept in memory per session. Default: 2000.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="session-MaxErrorLogEntries">Max error log entries</label>
+              <input
+                type="number"
+                id="session-MaxErrorLogEntries"
+                name="Session.MaxErrorLogEntries"
+                min="10"
+                max="2000"
+                step="10" />
+              <p class="field-help">Maximum API health log entries retained per session. Default: 200.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="session-MilestoneFollowerInterval">Follower milestone interval</label>
+              <input
+                type="number"
+                id="session-MilestoneFollowerInterval"
+                name="Session.MilestoneFollowerInterval"
+                min="1"
+                max="10000"
+                step="1" />
+              <p class="field-help">Emit MilestoneReached every N new followers. Default: 50.</p>
+            </div>
+
+            <div class="form-row">
+              <label for="session-MilestoneSubscriberInterval">Subscriber milestone interval</label>
+              <input
+                type="number"
+                id="session-MilestoneSubscriberInterval"
+                name="Session.MilestoneSubscriberInterval"
+                min="1"
+                max="10000"
+                step="1" />
+              <p class="field-help">Emit MilestoneReached every N new subscribers. Default: 10.</p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-session" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="session">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="session">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Overlay ───────────────────────────────────────────── -->
+        <section
+          id="panel-overlay"
+          class="settings-panel"
+          data-panel="overlay"
+          aria-labelledby="panel-overlay-heading">
+          <div class="panel-header">
+            <h2 id="panel-overlay-heading">Overlay</h2>
+            <p class="panel-header__desc">
+              Configuration for the local overlay HTTP/WebSocket server that browser
+              sources connect to.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row">
+              <label for="overlay-Port">Port</label>
+              <input
+                type="number"
+                id="overlay-Port"
+                name="Overlay.Port"
+                min="1024"
+                max="65535"
+                step="1" />
+              <p class="field-help">TCP port the overlay host listens on. Default: 19850.</p>
+            </div>
+
+            <div class="form-row">
+              <label>Allowed origins</label>
+              <p class="field-help">
+                Origins permitted to connect to the overlay WebSocket. Add one origin per entry.
+              </p>
+              <div class="chip-list" id="chip-list-AllowedOrigins" role="list" aria-label="Allowed origins">
+                <!-- chips rendered by JS -->
+              </div>
+              <div class="chip-list__add-row">
+                <input
+                  type="text"
+                  id="overlay-AllowedOrigins-input"
+                  placeholder="http://localhost:19850"
+                  autocomplete="off"
+                  spellcheck="false" />
+                <button
+                  type="button"
+                  class="btn btn--secondary btn--sm"
+                  id="btn-overlay-origin-add">
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-overlay" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="overlay">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="overlay">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Schema Monitor ────────────────────────────────────── -->
+        <section
+          id="panel-schemaMonitor"
+          class="settings-panel"
+          data-panel="schemaMonitor"
+          aria-labelledby="panel-schemaMonitor-heading">
+          <div class="panel-header">
+            <h2 id="panel-schemaMonitor-heading">Schema Monitor</h2>
+            <p class="panel-header__desc">
+              The schema drift monitor saves raw API payload snapshots when unexpected
+              fields are detected. Configure the storage directory here.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row">
+              <label for="schemaMonitor-SnapshotDirectory">Snapshot directory</label>
+              <input
+                type="text"
+                id="schemaMonitor-SnapshotDirectory"
+                name="SchemaMonitor.SnapshotDirectory"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="./api-snapshots" />
+              <p class="field-help">
+                Directory where drift snapshots are saved. Relative paths resolve from the
+                application working directory. Default: ./api-snapshots
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-schemaMonitor" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="schemaMonitor">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="schemaMonitor">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Report ────────────────────────────────────────────── -->
+        <section
+          id="panel-report"
+          class="settings-panel"
+          data-panel="report"
+          aria-labelledby="panel-report-heading">
+          <div class="panel-header">
+            <h2 id="panel-report-heading">Report</h2>
+            <p class="panel-header__desc">
+              Configure session report generation. Reports can be saved automatically
+              when a stream ends or generated on demand.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row">
+              <label for="report-OutputDirectory">Output directory</label>
+              <input
+                type="text"
+                id="report-OutputDirectory"
+                name="Report.OutputDirectory"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="./reports" />
+              <p class="field-help">
+                Directory where report files are written. Default: ./reports
+              </p>
+            </div>
+
+            <div class="form-row">
+              <label for="report-Format">Format</label>
+              <select id="report-Format" name="Report.Format">
+                <option value="json+markdown">JSON + Markdown (both)</option>
+                <option value="json">JSON only</option>
+                <option value="markdown">Markdown only</option>
+              </select>
+              <p class="field-help">Output format for session reports. Default: json+markdown.</p>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input
+                type="checkbox"
+                id="report-AutoSaveOnStreamEnd"
+                name="Report.AutoSaveOnStreamEnd" />
+              <label for="report-AutoSaveOnStreamEnd">Auto-save report on stream end</label>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-report" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              data-cancel="report">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-save="report">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- ── Chat Commands ─────────────────────────────────────── -->
+        <section
+          id="panel-chatCommands"
+          class="settings-panel"
+          data-panel="chatCommands"
+          aria-labelledby="panel-chatCommands-heading">
+          <div class="panel-header">
+            <h2 id="panel-chatCommands-heading">Chat Commands</h2>
+            <p class="panel-header__desc">
+              Viewer commands like <code>!uptime</code> and <code>!hype</code>. Rumble's API
+              is read-only, so responses appear on your overlays and dashboard, not in Rumble chat.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="chatCommands-Enabled" name="ChatCommands.Enabled" />
+              <label for="chatCommands-Enabled">Enable chat commands (games still run when off)</label>
+            </div>
+            <div class="form-row">
+              <label for="chatCommands-Prefix">Command prefix</label>
+              <input type="text" id="chatCommands-Prefix" name="ChatCommands.Prefix" maxlength="4" placeholder="!" />
+              <p class="field-help">Character(s) that begin a command. Default: !</p>
+            </div>
+            <div class="form-row">
+              <label for="chatCommands-GlobalCooldownMs">Global cooldown (ms)</label>
+              <input type="number" id="chatCommands-GlobalCooldownMs" name="ChatCommands.GlobalCooldownMs" min="0" step="100" />
+              <p class="field-help">Minimum gap between any two firings of the same command. Default: 2000.</p>
+            </div>
+            <div class="form-row">
+              <label for="chatCommands-PerUserCooldownMs">Per-user cooldown (ms)</label>
+              <input type="number" id="chatCommands-PerUserCooldownMs" name="ChatCommands.PerUserCooldownMs" min="0" step="100" />
+              <p class="field-help">Minimum gap per user per command. Default: 10000.</p>
+            </div>
+            <div class="form-row">
+              <label>Moderator badges</label>
+              <p class="field-help">Badges allowed to run mod-only game subcommands.</p>
+              <div class="chip-list" id="chip-list-ModeratorBadges" role="list" aria-label="Moderator badges"></div>
+              <div class="chip-list__add-row">
+                <input type="text" id="chatCommands-ModeratorBadges-input" placeholder="moderator" autocomplete="off" spellcheck="false" />
+                <button type="button" class="btn btn--secondary btn--sm" id="btn-chatCommands-ModeratorBadges-add">Add</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Disabled commands</label>
+              <p class="field-help">Built-in command names to turn off, e.g. hype.</p>
+              <div class="chip-list" id="chip-list-DisabledCommands" role="list" aria-label="Disabled commands"></div>
+              <div class="chip-list__add-row">
+                <input type="text" id="chatCommands-DisabledCommands-input" placeholder="hype" autocomplete="off" spellcheck="false" />
+                <button type="button" class="btn btn--secondary btn--sm" id="btn-chatCommands-DisabledCommands-add">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-chatCommands" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button type="button" class="btn btn--ghost" data-cancel="chatCommands">Cancel</button>
+            <button type="button" class="btn btn--primary" data-save="chatCommands">Save</button>
+          </div>
+        </section>
+
+        <!-- ── Chat Games ────────────────────────────────────────── -->
+        <section
+          id="panel-chatGames"
+          class="settings-panel"
+          data-panel="chatGames"
+          aria-labelledby="panel-chatGames-heading">
+          <div class="panel-header">
+            <h2 id="panel-chatGames-heading">Chat Games</h2>
+            <p class="panel-header__desc">
+              Word Scramble, Trivia, and Prediction mini-games with a per-stream leaderboard.
+            </p>
+          </div>
+
+          <div class="panel-form">
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="chatGames-Enabled" name="ChatGames.Enabled" />
+              <label for="chatGames-Enabled">Enable chat games</label>
+            </div>
+            <div class="form-row">
+              <label for="chatGames-RoundSeconds">Round length (seconds)</label>
+              <input type="number" id="chatGames-RoundSeconds" name="ChatGames.RoundSeconds" min="5" step="5" />
+              <p class="field-help">Scramble/trivia answer window. Default: 60.</p>
+            </div>
+            <div class="form-row">
+              <label for="chatGames-PointsPerWin">Points per win</label>
+              <input type="number" id="chatGames-PointsPerWin" name="ChatGames.PointsPerWin" min="1" step="1" />
+              <p class="field-help">Default: 10.</p>
+            </div>
+            <div class="form-row">
+              <label for="chatGames-MaxLeaderboardEntries">Max leaderboard entries</label>
+              <input type="number" id="chatGames-MaxLeaderboardEntries" name="ChatGames.MaxLeaderboardEntries" min="1" step="1" />
+              <p class="field-help">Default: 10.</p>
+            </div>
+            <div class="form-row">
+              <label for="chatGames-TriviaQuestionsPath">Trivia questions file</label>
+              <input type="text" id="chatGames-TriviaQuestionsPath" name="ChatGames.TriviaQuestionsPath" autocomplete="off" spellcheck="false" />
+              <p class="field-help">Relative to the app folder. Default: ./content/trivia-questions.json</p>
+            </div>
+            <div class="form-row">
+              <label for="chatGames-ScrambleWordsPath">Scramble words file</label>
+              <input type="text" id="chatGames-ScrambleWordsPath" name="ChatGames.ScrambleWordsPath" autocomplete="off" spellcheck="false" />
+              <p class="field-help">Relative to the app folder. Default: ./content/scramble-words.json</p>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <span class="panel-result-chip" id="chip-chatGames" hidden></span>
+            <span class="panel-actions__spacer"></span>
+            <button type="button" class="btn btn--ghost" data-cancel="chatGames">Cancel</button>
+            <button type="button" class="btn btn--primary" data-save="chatGames">Save</button>
+          </div>
+        </section>
+
+      </div><!-- end .settings-panels -->
+    </div><!-- end .settings-shell -->
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ── Import modal ──────────────────────────────────────────────────── -->
+  <dialog
+    id="import-modal"
+    class="import-modal"
+    aria-labelledby="import-modal-title"
+    aria-describedby="import-modal-desc">
+
+    <div class="import-modal__header">
+      <h2 id="import-modal-title" class="import-modal__title">Import Settings</h2>
+      <button
+        type="button"
+        class="import-modal__close btn btn--ghost"
+        id="btn-import-close"
+        aria-label="Close import dialog">
+        &times;
+      </button>
+    </div>
+
+    <p id="import-modal-desc" class="import-modal__desc">
+      Select a settings file exported from Rumble Stream Companion.
+      Choose which sections to apply, then click Apply Selected.
+    </p>
+
+    <!-- Step 1: file picker -->
+    <div class="import-modal__step" id="import-step-pick">
+      <label for="import-file-input" class="import-modal__file-label btn btn--ghost">
+        Choose file&hellip;
+      </label>
+      <input
+        type="file"
+        id="import-file-input"
+        accept=".json,application/json"
+        class="import-modal__file-input"
+        aria-label="Select a JSON settings file" />
+      <span class="import-modal__file-name" id="import-file-name">No file selected</span>
+    </div>
+
+    <!-- Step 2: preview (shown after parse) -->
+    <div class="import-modal__preview" id="import-preview" hidden>
+      <div class="import-modal__meta" id="import-meta"></div>
+
+      <p class="import-modal__section-label">Sections to import:</p>
+      <ul
+        class="import-modal__list"
+        id="import-section-list"
+        role="list"
+        aria-label="Sections available for import">
+        <!-- populated by JS -->
+      </ul>
+
+      <div
+        class="import-modal__warnings"
+        id="import-warnings"
+        role="alert"
+        aria-live="polite"
+        hidden>
+        <p class="import-modal__warnings-title">Warnings</p>
+        <ul class="import-modal__warnings-list" id="import-warnings-list"></ul>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <div
+      class="import-modal__error"
+      id="import-error"
+      role="alert"
+      hidden></div>
+
+    <!-- Footer actions -->
+    <div class="import-modal__footer">
+      <button
+        type="button"
+        class="btn btn--ghost"
+        id="btn-import-cancel">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        id="btn-import-apply"
+        disabled>
+        Apply Selected
+      </button>
+    </div>
+  </dialog>
+
+  <script src="/dashboard/settings.js" type="module"></script>
+</body>
+</html>

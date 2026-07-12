@@ -1,0 +1,14 @@
+* text=auto
+*.cs text
+*.csproj text
+*.slnx text
+*.props text
+*.json text
+*.md text
+*.html text
+*.css text
+*.js text
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.ico binary

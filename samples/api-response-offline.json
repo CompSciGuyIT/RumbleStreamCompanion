@@ -1,0 +1,35 @@
+{
+  "now": "2026-04-19T14:00:00Z",
+  "type": "livestream_data",
+  "user_id": "user_123",
+  "channel_id": "chan_456",
+  "followers": {
+    "num_followers": 1252,
+    "num_followers_total": 1252,
+    "latest_follower": {
+      "username": "LateComer",
+      "followed_on": "2026-04-19T12:30:00Z"
+    },
+    "recent_followers": [
+      { "username": "LateComer", "followed_on": "2026-04-19T12:30:00Z" },
+      { "username": "NewFollower99", "followed_on": "2026-04-19T09:58:30Z" }
+    ]
+  },
+  "subscribers": {
+    "num_subscribers": 85,
+    "latest_subscriber": {
+      "user": "sub_user_1",
+      "username": "LoyalSub",
+      "amount_cents": 500,
+      "amount_dollars": 5,
+      "subscribed_on": "2026-04-19T09:57:00Z"
+    },
+    "recent_subscribers": []
+  },
+  "gifted_subs": {
+    "num_gifted_subs": 12,
+    "latest_gifted_sub": null,
+    "recent_gifted_subs": []
+  },
+  "livestreams": []
+}

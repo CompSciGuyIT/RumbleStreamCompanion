@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>External Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        #external-container {
+            width: 420px;
+        }
+
+        .external-card {
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 10px;
+            padding: 20px 24px;
+            border-left: 5px solid #01696F;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .external-card.slide-in  { animation: slideInRight 0.5s ease-out forwards; }
+        .external-card.slide-out { animation: slideOutRight 0.4s ease-in forwards; }
+
+        /* Template: info */
+        .external-card[data-template="info"] { border-left-color: #3B82F6; }
+        .external-card[data-template="info"] .external-label { color: #60A5FA; }
+
+        /* Template: alert */
+        .external-card[data-template="alert"] { border-left-color: #EF4444; }
+        .external-card[data-template="alert"] .external-label { color: #F87171; }
+
+        /* Template: image */
+        .external-card[data-template="image"] { border-left-color: #8B5CF6; }
+        .external-card[data-template="image"] .external-label { color: #A78BFA; }
+
+        .external-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .external-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .external-body {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+        }
+
+        .external-icon {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        .external-image {
+            max-width: 100%;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .external-caption {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div id="external-container" class="hidden"></div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            const container = document.getElementById("external-container");
+            const queue = [];
+            let showing = false;
+
+            function buildCard(template, payload, durationMs) {
+                const card = document.createElement("div");
+                card.className = "external-card slide-in";
+                card.dataset.template = template;
+
+                let html = "";
+
+                switch (template) {
+                    case "info":
+                        html += '<div class="external-label">Info</div>';
+                        if (payload && payload.title)
+                            html += '<div class="external-title">' + escapeHtml(payload.title) + '</div>';
+                        if (payload && payload.body)
+                            html += '<div class="external-body">' + escapeHtml(payload.body) + '</div>';
+                        break;
+
+                    case "alert":
+                        if (payload && payload.icon)
+                            html += '<div class="external-icon">' + escapeHtml(payload.icon) + '</div>';
+                        html += '<div class="external-label">Alert</div>';
+                        if (payload && payload.title)
+                            html += '<div class="external-title">' + escapeHtml(payload.title) + '</div>';
+                        if (payload && payload.body)
+                            html += '<div class="external-body">' + escapeHtml(payload.body) + '</div>';
+                        break;
+
+                    case "image":
+                        if (payload && payload.imageUrl)
+                            html += '<img class="external-image" src="' + escapeAttr(payload.imageUrl) + '" alt="" />';
+                        if (payload && payload.caption)
+                            html += '<div class="external-caption">' + escapeHtml(payload.caption) + '</div>';
+                        break;
+
+                    default:
+                        html += '<div class="external-body">Unknown template</div>';
+                        break;
+                }
+
+                card.innerHTML = html;
+                return { card, durationMs: durationMs || 5000 };
+            }
+
+            function showNext() {
+                if (queue.length === 0) {
+                    showing = false;
+                    return;
+                }
+
+                showing = true;
+                const item = queue.shift();
+
+                const { card, durationMs } = buildCard(item.template, item.payload, item.durationMs);
+                container.innerHTML = "";
+                container.appendChild(card);
+                OverlayBase.show(container);
+
+                setTimeout(() => {
+                    card.classList.remove("slide-in");
+                    card.classList.add("slide-out");
+                    setTimeout(() => {
+                        OverlayBase.hide(container);
+                        showNext();
+                    }, 500);
+                }, durationMs);
+            }
+
+            function enqueue(data) {
+                queue.push({
+                    template: data.template,
+                    payload: data.payload,
+                    durationMs: data.durationMs
+                });
+                if (!showing) showNext();
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = String(text);
+                return div.innerHTML;
+            }
+
+            function escapeAttr(text) {
+                return String(text)
+                    .replace(/&/g, "&amp;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+            }
+
+            WsClient.on("ExternalOverlay", (payload) => enqueue(payload));
+        })();
+    </script>
+</body>
+</html>

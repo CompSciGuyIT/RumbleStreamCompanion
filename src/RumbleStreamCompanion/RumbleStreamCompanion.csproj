@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\RumbleStreamCompanion.Core\RumbleStreamCompanion.Core.csproj" />
+    <ProjectReference Include="..\RumbleStreamCompanion.Services\RumbleStreamCompanion.Services.csproj" />
+    <ProjectReference Include="..\RumbleStreamCompanion.Overlay\RumbleStreamCompanion.Overlay.csproj" />
+    <ProjectReference Include="..\RumbleStreamCompanion.Obs\RumbleStreamCompanion.Obs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Chat-game content ships next to the exe; providers resolve these relative to
+         AppContext.BaseDirectory (deleting them still leaves games playable via the
+         embedded fallback set). The Web SDK already includes content/*.json as Content
+         implicitly, so Update (not Include) sets the copy-to-output metadata. -->
+    <Content Update="content\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Demo-mode sample data (B.8.2), copied next to the exe under samples/. -->
+    <Content Include="..\..\samples\**"
+             Link="samples\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets the Services test suite exercise internal endpoint helpers
+         (SettingsEndpoints.ValidateAsync / StripMaskedPlaceholders / IsMaskShape). -->
+    <InternalsVisibleTo Include="RumbleStreamCompanion.Services.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

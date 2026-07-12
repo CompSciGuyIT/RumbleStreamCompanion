@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Goals Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            padding: 12px;
+        }
+
+        .goals-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 360px;
+        }
+
+        .goal {
+            background: rgba(20, 20, 20, 0.85);
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+
+        .goal-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .goal-count {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .goal.follower .goal-label  { color: #4F98A3; }
+        .goal.subscriber .goal-label { color: #DA7101; }
+
+        .goal.follower .progress-bar-fill {
+            background: linear-gradient(90deg, #01696F, #4F98A3);
+        }
+
+        .goal.subscriber .progress-bar-fill {
+            background: linear-gradient(90deg, #DA7101, #FDAB43);
+        }
+
+        .goal-target {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: right;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="goals-container">
+        <div class="goal follower">
+            <div class="goal-header">
+                <span class="goal-label">Follower Goal</span>
+                <span class="goal-count" id="follower-count">0 / 100</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="follower-bar" style="width: 0%"></div>
+            </div>
+            <div class="goal-target" id="follower-target"></div>
+        </div>
+
+        <div class="goal subscriber">
+            <div class="goal-header">
+                <span class="goal-label">Subscriber Goal</span>
+                <span class="goal-count" id="subscriber-count">0 / 25</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="subscriber-bar" style="width: 0%"></div>
+            </div>
+            <div class="goal-target" id="subscriber-target"></div>
+        </div>
+    </div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            /*
+             * Goals are configured by the operator. For now, these defaults
+             * can be overridden by query parameters:
+             *   ?followerGoal=200&subscriberGoal=50
+             */
+            const params = new URLSearchParams(window.location.search);
+            const followerGoal = parseInt(params.get("followerGoal")) || 100;
+            const subscriberGoal = parseInt(params.get("subscriberGoal")) || 25;
+
+            let followerCount = 0;
+            let subscriberCount = 0;
+
+            function updateBar(barId, countId, current, goal) {
+                const pct = Math.min((current / goal) * 100, 100);
+                const bar = document.getElementById(barId);
+                const count = document.getElementById(countId);
+                if (bar) bar.style.width = pct.toFixed(1) + "%";
+                if (count) count.textContent = current + " / " + goal;
+            }
+
+            WsClient.on("FollowerAdded", () => {
+                followerCount++;
+                updateBar("follower-bar", "follower-count", followerCount, followerGoal);
+            });
+
+            WsClient.on("SubscriberAdded", () => {
+                subscriberCount++;
+                updateBar("subscriber-bar", "subscriber-count", subscriberCount, subscriberGoal);
+            });
+
+            /* Initial render */
+            updateBar("follower-bar", "follower-count", 0, followerGoal);
+            updateBar("subscriber-bar", "subscriber-count", 0, subscriberGoal);
+
+            /* B.8.1: hydrate progress on load + reconnect. */
+            function hydrate() {
+                fetch("/api/overlay/state").then((r) => r.ok ? r.json() : null).then((s) => {
+                    if (!s || !s.isLive) return;
+                    followerCount = s.followersGained || 0;
+                    subscriberCount = s.subscribersGained || 0;
+                    updateBar("follower-bar", "follower-count", followerCount, followerGoal);
+                    updateBar("subscriber-bar", "subscriber-count", subscriberCount, subscriberGoal);
+                }).catch(() => {});
+            }
+            WsClient.on("_connected", hydrate);
+            hydrate();
+        })();
+    </script>
+</body>
+</html>

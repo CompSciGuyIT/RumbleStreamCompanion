@@ -1,0 +1,19 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+
+  <PropertyGroup>
+    <ProductVersion>0.4.0.0</ProductVersion>
+    <OutputName>RumbleStreamCompanion-Setup</OutputName>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
+    <SuppressPdbOutput>true</SuppressPdbOutput>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <AppPublishDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\src\RumbleStreamCompanion\bin\Release\net10.0\win-x64\publish'))</AppPublishDir>
+    <DefineConstants>AppPublishDir=$(AppPublishDir)</DefineConstants>
+  </PropertyGroup>
+
+  <!-- WiX extension packages -->
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="6.0.2" />
+  </ItemGroup>
+
+</Project>

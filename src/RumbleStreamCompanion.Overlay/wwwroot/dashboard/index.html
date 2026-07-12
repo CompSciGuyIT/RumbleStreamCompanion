@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rumble Stream Companion — Dashboard</title>
+    <link rel="stylesheet" href="/dashboard/dashboard.css" />
+    <link rel="stylesheet" href="/dashboard/toast.css" />
+    <link rel="stylesheet" href="/dashboard/settings.css" />
+</head>
+<body>
+    <!-- ── Status Bar ─────────────────────────────────────────────── -->
+    <div class="status-bar">
+        <div class="status-indicator">
+            <span class="status-dot offline" id="status-dot"></span>
+            <span id="status-label">OFFLINE</span>
+        </div>
+        <span id="status-title" class="status-meta"></span>
+        <span id="status-meta" class="status-meta"></span>
+        <span class="status-spacer"></span>
+        <button id="golive-btn" class="golive-btn" title="Signal go-live intent (Ctrl+G)">Go Live</button>
+        <a href="/dashboard/settings.html" class="status-nav-link">Settings</a>
+        <span class="status-meta">WS: <span id="ws-status">Connecting...</span></span>
+    </div>
+
+    <!-- ── No-Key Banner (Phase 15a) ──────────────────────────────── -->
+    <!--
+        Hidden by default; dashboard.js calls /api/settings/ on load and
+        unhides this when no Rumble API key is configured. The CTA links
+        directly to the settings page so the user is one click from fixing it.
+    -->
+    <div id="no-key-banner" class="no-key-banner" hidden>
+        <span class="no-key-banner__text">
+            <strong>No API key configured.</strong>
+            Rumble polling is paused. Add your key in Settings to start receiving events.
+        </span>
+        <a href="/dashboard/settings.html" class="no-key-banner__cta">Open Settings</a>
+    </div>
+
+    <!-- ── Dashboard Grid ─────────────────────────────────────────── -->
+    <div class="dashboard-grid">
+        <!-- Event Feed -->
+        <div class="panel">
+            <div class="panel-header">
+                Event Feed <span class="toggle-icon"></span>
+            </div>
+            <div class="panel-body" id="event-feed">
+                <!-- Events inserted by dashboard.js -->
+            </div>
+        </div>
+
+        <!-- Chat -->
+        <div class="panel">
+            <div class="panel-header">
+                Chat <span class="toggle-icon"></span>
+            </div>
+            <div class="panel-body" id="chat-feed">
+                <!-- Chat messages inserted by dashboard.js -->
+            </div>
+        </div>
+
+        <!-- Goals & Stats -->
+        <div class="panel full-width">
+            <div class="panel-header">
+                Goals &amp; Stats <span class="toggle-icon"></span>
+            </div>
+            <div class="panel-body">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="value" id="stat-viewers">0</div>
+                        <div class="label">Viewers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-peak">0</div>
+                        <div class="label">Peak Viewers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-followers">0</div>
+                        <div class="label">Followers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-subscribers">0</div>
+                        <div class="label">Subscribers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-rants">$0</div>
+                        <div class="label">Rant Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-rant-count">0</div>
+                        <div class="label">Rant Count</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-duration">00:00:00</div>
+                        <div class="label">Duration</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-uptime">--</div>
+                        <div class="label">Session Uptime</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat & Games -->
+        <div class="panel full-width">
+            <div class="panel-header">
+                Chat &amp; Games <span class="toggle-icon"></span>
+            </div>
+            <div class="panel-body">
+                <div class="cg-status" id="cg-status">No game running.</div>
+
+                <div class="cg-controls">
+                    <button id="cg-start-scramble">Start Scramble</button>
+                    <button id="cg-start-trivia">Start Trivia</button>
+                    <button id="cg-end-game">End Game</button>
+                    <button id="cg-resolve-btn" hidden>Resolve
+                        <input type="number" id="cg-resolve-option" min="1" value="1" style="width:3.5em" />
+                    </button>
+                </div>
+
+                <div class="cg-form">
+                    <input type="text" id="cg-question" placeholder="Question (prediction / poll)" />
+                    <div id="cg-options">
+                        <input type="text" class="cg-option" placeholder="Option 1" />
+                        <input type="text" class="cg-option" placeholder="Option 2" />
+                    </div>
+                    <button id="cg-add-option" type="button">+ Option</button>
+                    <button id="cg-start-prediction">Start Prediction</button>
+                    <button id="cg-start-poll">Start Poll</button>
+                    <button id="cg-end-poll">End Poll</button>
+                </div>
+
+                <div class="cg-split">
+                    <div>
+                        <h4>Leaderboard</h4>
+                        <div id="cg-leaderboard" class="cg-list"><em>empty</em></div>
+                    </div>
+                    <div>
+                        <h4>Recent command responses</h4>
+                        <div id="cg-responses" class="cg-list"><em>none yet</em></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Health & Diagnostics -->
+        <div class="panel full-width">
+            <div class="panel-header">
+                API Health &amp; Diagnostics <span class="toggle-icon"></span>
+            </div>
+            <div class="panel-body">
+                <!-- Feature Health Grid -->
+                <div class="diag-section">
+                    <div class="diag-section-title">Feature Health</div>
+                    <div id="feature-health-grid">
+                        <!-- Populated by dashboard.js from /api/diagnostics -->
+                    </div>
+                </div>
+
+                <!-- Schema Drift -->
+                <div class="diag-section">
+                    <div class="diag-section-title">Schema Drift</div>
+                    <div class="feature-row">
+                        <span>Baseline</span>
+                        <span id="drift-baseline" class="status-meta">Not established</span>
+                    </div>
+                    <div class="feature-row">
+                        <span>Added / Removed / Changed</span>
+                        <span>
+                            <span id="drift-added" style="color: var(--success);">+0</span>
+                            <span id="drift-removed" style="color: var(--critical);">-0</span>
+                            <span id="drift-changed" style="color: var(--warning);">~0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Connection Status -->
+                <div class="diag-section">
+                    <div class="diag-section-title">Connections</div>
+                    <div class="conn-row" id="conn-obs">
+                        <span>OBS WebSocket</span>
+                        <span class="conn-status not-configured">Not Configured</span>
+                    </div>
+                    <div class="conn-row" id="conn-overlay">
+                        <span>Overlay Host</span>
+                        <span class="conn-status connected">Listening (0 clients)</span>
+                    </div>
+                </div>
+
+                <!-- Error History -->
+                <div class="diag-section">
+                    <div class="diag-section-title">Error History</div>
+                    <div id="error-history">
+                        <!-- Populated by dashboard.js from /api/diagnostics -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Toast Container ────────────────────────────────────────── -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ── Scripts ─────────────────────────────────────────────────── -->
+    <script src="/js/ws-client.js"></script>
+    <script src="/dashboard/toast.js"></script>
+    <script src="/dashboard/dashboard.js"></script>
+</body>
+</html>

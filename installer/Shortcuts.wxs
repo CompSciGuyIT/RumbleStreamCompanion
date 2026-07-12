@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!--
+    Shortcuts.wxs — Start Menu and Desktop shortcuts.
+
+    Both shortcuts point to the main executable in INSTALLFOLDER.
+    Each uses a registry key as KeyPath (required by Windows Installer
+    for advertised shortcuts under HKCU).
+  -->
+
+  <Fragment>
+
+    <!-- Start Menu shortcut -->
+    <DirectoryRef Id="StartMenuProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut
+          Id="StartMenuAppShortcut"
+          Name="Rumble Stream Companion"
+          Description="Launch Rumble Stream Companion"
+          Target="[INSTALLFOLDER]RumbleStreamCompanion.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="AppIcon" />
+
+        <RemoveFolder
+          Id="CleanStartMenuFolder"
+          Directory="StartMenuProgramsFolder"
+          On="uninstall" />
+
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\TastySnak\RumbleStreamCompanion"
+          Name="StartMenuShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Desktop shortcut -->
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="*">
+        <Shortcut
+          Id="DesktopAppShortcut"
+          Name="Rumble Stream Companion"
+          Description="Launch Rumble Stream Companion"
+          Target="[INSTALLFOLDER]RumbleStreamCompanion.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="AppIcon" />
+
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\TastySnak\RumbleStreamCompanion"
+          Name="DesktopShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+  </Fragment>
+
+</Wix>

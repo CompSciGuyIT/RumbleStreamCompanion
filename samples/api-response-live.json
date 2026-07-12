@@ -1,0 +1,115 @@
+{
+  "now": "2026-04-19T10:00:00Z",
+  "type": "livestream_data",
+  "user_id": "user_123",
+  "channel_id": "chan_456",
+  "followers": {
+    "num_followers": 1250,
+    "num_followers_total": 1250,
+    "latest_follower": {
+      "username": "NewFollower99",
+      "followed_on": "2026-04-19T09:58:30Z"
+    },
+    "recent_followers": [
+      { "username": "NewFollower99", "followed_on": "2026-04-19T09:58:30Z" },
+      { "username": "EarlyBird42", "followed_on": "2026-04-19T09:55:10Z" },
+      { "username": "NightOwl7", "followed_on": "2026-04-19T09:50:00Z" }
+    ]
+  },
+  "subscribers": {
+    "num_subscribers": 85,
+    "latest_subscriber": {
+      "user": "sub_user_1",
+      "username": "LoyalSub",
+      "amount_cents": 500,
+      "amount_dollars": 5,
+      "subscribed_on": "2026-04-19T09:57:00Z"
+    },
+    "recent_subscribers": [
+      {
+        "user": "sub_user_1",
+        "username": "LoyalSub",
+        "amount_cents": 500,
+        "amount_dollars": 5,
+        "subscribed_on": "2026-04-19T09:57:00Z"
+      }
+    ]
+  },
+  "gifted_subs": {
+    "num_gifted_subs": 12,
+    "latest_gifted_sub": {
+      "purchased_by": "GenerousGifter",
+      "total_gifts": 5,
+      "remaining_gifts": 3,
+      "gift_type": "rumble",
+      "video_id": 98765
+    },
+    "recent_gifted_subs": [
+      {
+        "purchased_by": "GenerousGifter",
+        "total_gifts": 5,
+        "remaining_gifts": 3,
+        "gift_type": "rumble",
+        "video_id": 98765
+      }
+    ]
+  },
+  "livestreams": [
+    {
+      "id": "stream_001",
+      "title": "Saturday Night Gaming Stream!",
+      "is_live": true,
+      "watching_now": 347,
+      "likes": 120,
+      "dislikes": 3,
+      "created_on": "2026-04-19T08:00:00Z",
+      "stream_key": "SECRET_RTMP_KEY_DO_NOT_LEAK",
+      "categories": {
+        "primary": { "slug": "gaming", "title": "Gaming" },
+        "secondary": { "slug": "simulators", "title": "Simulators" }
+      },
+      "chat": {
+        "latest_message": {
+          "username": "ChatFan1",
+          "badges": ["premium"],
+          "text": "Great stream tonight!",
+          "created_on": "2026-04-19T09:59:50Z"
+        },
+        "recent_messages": [
+          {
+            "username": "ChatFan1",
+            "badges": ["premium"],
+            "text": "Great stream tonight!",
+            "created_on": "2026-04-19T09:59:50Z"
+          },
+          {
+            "username": "Viewer42",
+            "badges": [],
+            "text": "Hello everyone!",
+            "created_on": "2026-04-19T09:59:30Z"
+          }
+        ],
+        "latest_rant": {
+          "username": "BigSpender",
+          "badges": ["admin", "premium", "whale-blue"],
+          "text": "Keep up the great content!",
+          "created_on": "2026-04-19T09:58:00Z",
+          "expires_on": "2026-04-19T10:03:00Z",
+          "amount_cents": 2000,
+          "amount_dollars": 20
+        },
+        "recent_rants": [
+          {
+            "username": "BigSpender",
+            "badges": ["admin", "premium", "whale-blue"],
+            "text": "Keep up the great content!",
+            "created_on": "2026-04-19T09:58:00Z",
+            "expires_on": "2026-04-19T10:03:00Z",
+            "amount_cents": 2000,
+            "amount_dollars": 20
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            height: 100vh;
+            padding: 8px;
+        }
+
+        #chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+            max-height: 100vh;
+        }
+
+        .chat-msg {
+            background: rgba(20, 20, 20, 0.75);
+            border-radius: 6px;
+            padding: 6px 12px;
+            animation: slideInUp 0.3s ease-out forwards;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .chat-msg.rant {
+            background: rgba(161, 53, 68, 0.3);
+            border-left: 3px solid #A13544;
+        }
+
+        .chat-msg.bot {
+            background: rgba(79, 152, 163, 0.18);
+            border-left: 3px solid #4F98A3;
+        }
+
+        .chat-username.bot-user {
+            color: #4F98A3;
+        }
+
+        .chat-username {
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-right: 6px;
+        }
+
+        .chat-username.rant-user {
+            color: #DD6974;
+        }
+
+        .chat-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chat-badges {
+            display: inline;
+            margin-right: 4px;
+        }
+
+        .chat-rant-amount {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #DD6974;
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container"></div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            const container = document.getElementById("chat-container");
+            const MAX_MESSAGES = 30;
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function addMessage(payload, isRant) {
+                const msg = document.createElement("div");
+                msg.className = "chat-msg" + (isRant ? " rant" : "");
+
+                let badges = "";
+                if (payload.badges && payload.badges.length) {
+                    badges = '<span class="chat-badges">';
+                    payload.badges.forEach((b) => {
+                        const badgeClass = b.toLowerCase().includes("rant") ? "badge-rant"
+                            : b.toLowerCase().includes("sub") ? "badge-sub"
+                            : b.toLowerCase().includes("mod") ? "badge-mod"
+                            : "";
+                        badges += '<span class="badge ' + badgeClass + '">' + escapeHtml(b) + '</span> ';
+                    });
+                    badges += '</span>';
+                }
+
+                const usernameClass = isRant ? "chat-username rant-user" : "chat-username";
+                const username = escapeHtml(payload.username || "Anonymous");
+                const text = escapeHtml(payload.message || payload.text || "");
+                const rantAmount = isRant && payload.amountDollars
+                    ? '<span class="chat-rant-amount">$' + escapeHtml(String(payload.amountDollars)) + '</span>'
+                    : "";
+
+                msg.innerHTML = badges
+                    + '<span class="' + usernameClass + '">' + username + '</span>'
+                    + rantAmount
+                    + '<span class="chat-text">' + text + '</span>';
+
+                container.appendChild(msg);
+
+                /* Remove old messages beyond the cap */
+                while (container.children.length > MAX_MESSAGES) {
+                    container.removeChild(container.firstChild);
+                }
+
+                /* Auto-scroll to bottom */
+                container.scrollTop = container.scrollHeight;
+            }
+
+            /* Chat-command responses appear as a "Companion" bot line (the Rumble API is
+               read-only, so responses show here, not in Rumble chat). */
+            function addBotLine(payload) {
+                const msg = document.createElement("div");
+                msg.className = "chat-msg bot";
+                msg.innerHTML =
+                    '<span class="chat-username bot-user">⚡ Companion</span>'
+                    + '<span class="chat-text">' + escapeHtml(payload.text || "") + '</span>';
+                container.appendChild(msg);
+                while (container.children.length > MAX_MESSAGES) {
+                    container.removeChild(container.firstChild);
+                }
+                container.scrollTop = container.scrollHeight;
+            }
+
+            WsClient.on("ChatMessageReceived", (payload) => addMessage(payload, false));
+            WsClient.on("RantReceived", (payload) => addMessage(payload, true));
+            WsClient.on("CommandResponse", (payload) => addBotLine(payload));
+        })();
+    </script>
+</body>
+</html>

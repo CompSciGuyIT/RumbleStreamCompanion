@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stats Overlay</title>
+    <link rel="stylesheet" href="/css/overlay-base.css" />
+    <style>
+        body {
+            padding: 12px;
+        }
+
+        .stats-panel {
+            background: rgba(20, 20, 20, 0.85);
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .stat {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 2px;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-value.viewers { color: #4F98A3; }
+        .stat-value.likes   { color: #6DAA45; }
+        .stat-value.rants   { color: #DD6974; }
+
+        .updated-value {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <div class="stats-panel">
+        <div class="stat">
+            <div class="stat-value viewers" id="viewer-count">0</div>
+            <div class="stat-label">Viewers</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value likes" id="like-count">0</div>
+            <div class="stat-label">Likes</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value" id="follower-count">0</div>
+            <div class="stat-label">New Followers</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value rants" id="rant-total">$0</div>
+            <div class="stat-label">Rants</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value" id="stream-duration">00:00:00</div>
+            <div class="stat-label">Duration</div>
+        </div>
+    </div>
+
+    <script src="/js/ws-client.js"></script>
+    <script src="/js/overlay-base.js"></script>
+    <script>
+        (() => {
+            let viewers = 0;
+            let likes = 0;
+            let followers = 0;
+            let rantDollars = 0;
+            let streamStartTime = null;
+            let durationTimer = null;
+
+            function flashUpdate(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove("updated-value");
+                void el.offsetWidth;
+                el.classList.add("updated-value");
+            }
+
+            WsClient.on("ViewerCountChanged", (p) => {
+                viewers = p.current || 0;
+                OverlayBase.setText("viewer-count", viewers.toLocaleString());
+                flashUpdate("viewer-count");
+
+                /* Use likes from the payload if available */
+                if (typeof p.likes === "number") {
+                    likes = p.likes;
+                    OverlayBase.setText("like-count", likes.toLocaleString());
+                }
+            });
+
+            WsClient.on("FollowerAdded", () => {
+                followers++;
+                OverlayBase.setText("follower-count", followers.toLocaleString());
+                flashUpdate("follower-count");
+            });
+
+            WsClient.on("RantReceived", (p) => {
+                rantDollars += (p.amountDollars || 0);
+                OverlayBase.setText("rant-total", "$" + rantDollars.toLocaleString());
+                flashUpdate("rant-total");
+            });
+
+            WsClient.on("StreamStarted", (p) => {
+                streamStartTime = p.occurredAt ? new Date(p.occurredAt) : new Date();
+                startDurationTimer();
+            });
+
+            WsClient.on("StreamEnded", () => {
+                if (durationTimer) {
+                    clearInterval(durationTimer);
+                    durationTimer = null;
+                }
+            });
+
+            function startDurationTimer() {
+                if (durationTimer) clearInterval(durationTimer);
+                durationTimer = setInterval(() => {
+                    if (!streamStartTime) return;
+                    const elapsed = (Date.now() - streamStartTime.getTime()) / 1000;
+                    OverlayBase.setText("stream-duration", OverlayBase.formatDuration(elapsed));
+                }, 1000);
+            }
+
+            /* B.8.1: hydrate counters on load + reconnect so a refresh mid-stream doesn't zero them. */
+            function hydrate() {
+                fetch("/api/overlay/state").then((r) => r.ok ? r.json() : null).then((s) => {
+                    if (!s || !s.isLive) return;
+                    viewers = s.currentViewers || 0;
+                    likes = s.likes || 0;
+                    followers = s.followersGained || 0;
+                    rantDollars = s.totalRantDollars || 0;
+                    OverlayBase.setText("viewer-count", viewers.toLocaleString());
+                    OverlayBase.setText("like-count", likes.toLocaleString());
+                    OverlayBase.setText("follower-count", followers.toLocaleString());
+                    OverlayBase.setText("rant-total", "$" + rantDollars.toLocaleString());
+                    if (s.startedAt) { streamStartTime = new Date(s.startedAt); startDurationTimer(); }
+                }).catch(() => {});
+            }
+            WsClient.on("_connected", hydrate);
+            hydrate();
+        })();
+    </script>
+</body>
+</html>

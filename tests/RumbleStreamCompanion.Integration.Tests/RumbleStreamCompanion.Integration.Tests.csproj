@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RumbleStreamCompanion\RumbleStreamCompanion.csproj" />
+  </ItemGroup>
+
+  <!-- Reuse the single recording FakeOverlayHost defined in the Services test suite
+       (Section F: one shared fake) rather than duplicating it here. -->
+  <ItemGroup>
+    <Compile Include="..\RumbleStreamCompanion.Services.Tests\TestDoubles\FakeOverlayHost.cs"
+             Link="TestDoubles\FakeOverlayHost.cs" />
+  </ItemGroup>
+
+</Project>
